@@ -2,7 +2,7 @@ import * as fs from "fs";
 import * as path from "path";
 import axios from "axios";
 import { SerpCraft } from "../../src/core/parser";
-import { EngineNotSupportedError } from "../../src/errors";
+import { EngineNotSupportedError, NetworkError } from "../../src/errors";
 
 jest.mock("axios");
 const mockedAxios = axios as jest.Mocked<typeof axios>;
@@ -190,5 +190,15 @@ describe("SerpCraft", () => {
     for (let i = 1; i < positions.length; i++) {
       expect(positions[i]).toBeGreaterThan(positions[i - 1]);
     }
+  });
+
+  test("parseAll throws when every engine fails", async () => {
+    const mockInstance = makeAxiosInstance();
+    mockInstance.get.mockRejectedValue(new Error("Connection refused"));
+    mockInstance.post.mockRejectedValue(new Error("Connection refused"));
+    mockedAxios.create = jest.fn().mockReturnValue(mockInstance);
+
+    const serp = new SerpCraft();
+    await expect(serp.parseAll({ query: "test", retries: 0 })).rejects.toThrow(NetworkError);
   });
 });
