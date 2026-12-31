@@ -73,13 +73,10 @@ export class DuckDuckGoParser extends BaseParser {
       let link = titleEl.attr("href") ?? "";
 
       if (link.includes("uddg=")) {
-        try {
-          const urlParams = new URLSearchParams(link.split("?")[1] ?? "");
-          const uddg = urlParams.get("uddg");
-          if (uddg) link = decodeURIComponent(uddg);
-        } catch {
-          // keep original link if parsing fails
-        }
+        // URLSearchParams already decodes the value; decoding again corrupts links containing %2F, %26 etc.
+        const urlParams = new URLSearchParams(link.split("?")[1] ?? "");
+        const uddg = urlParams.get("uddg");
+        if (uddg) link = uddg;
       }
 
       if (!link || (!link.startsWith("http") && !link.startsWith("//"))) return;

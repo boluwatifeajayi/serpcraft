@@ -76,15 +76,19 @@ export class SerpCraft {
 
     const [googleResult, bingResult, duckduckgoResult] = await Promise.all([
       this.google.parse({ ...merged, engine: "google" }).catch((err: Error) => ({
-        _error: err.message,
+        _error: err,
       })),
       this.bing.parse({ ...merged, engine: "bing" }).catch((err: Error) => ({
-        _error: err.message,
+        _error: err,
       })),
       this.duckduckgo
         .parse({ ...merged, engine: "duckduckgo" })
-        .catch((err: Error) => ({ _error: err.message })),
+        .catch((err: Error) => ({ _error: err })),
     ]);
+
+    if ("_error" in googleResult && "_error" in bingResult && "_error" in duckduckgoResult) {
+      throw googleResult._error;
+    }
 
     const engines: AllEnginesResponse["engines"] = {};
 

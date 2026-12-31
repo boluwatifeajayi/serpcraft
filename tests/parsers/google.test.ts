@@ -150,4 +150,16 @@ describe("GoogleParser", () => {
       expect(result.link).toMatch(/^https?:\/\//);
     }
   });
+
+  test("parseHtml returns a result once when its wrappers also match", () => {
+    const result = (n: number) =>
+      `<div data-hveid="h${n}"><div class="g"><div jscontroller="j${n}"><a href="https://example.com/${n}"><h3>Title ${n}</h3></a></div><div class="VwiC3b">Text ${n}</div></div></div>`;
+    const html = `<div data-hveid="all">${result(1)}${result(2)}${result(3)}</div>`;
+    const results = parser.parseHtml(html, 3);
+    expect(results.map((r) => [r.link, r.description])).toEqual([
+      ["https://example.com/1", "Text 1"],
+      ["https://example.com/2", "Text 2"],
+      ["https://example.com/3", "Text 3"],
+    ]);
+  });
 });

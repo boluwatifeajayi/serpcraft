@@ -64,6 +64,7 @@ export class GoogleParser extends BaseParser {
   parseHtml(html: string, numResults: number): SearchResult[] {
     const $ = cheerio.load(html);
     const results: SearchResult[] = [];
+    const seenLinks = new Set<string>();
     let position = 1;
 
     const blocks = $("div.g, div[data-hveid], div[jscontroller]").filter(
@@ -97,7 +98,9 @@ export class GoogleParser extends BaseParser {
         }
       });
 
-      if (!link) return;
+      // The block selectors match nested wrappers, so one result can come up several times
+      if (!link || seenLinks.has(link)) return;
+      seenLinks.add(link);
 
       let description = "";
       const dataSncf = block.find("[data-sncf]");
@@ -105,7 +108,7 @@ export class GoogleParser extends BaseParser {
         description = this.cleanText(dataSncf.find("span").first().text());
       }
       if (!description) {
-        description = this.cleanText(block.find("div.VwiC3b").text());
+        description = this.cleanText(block.find("div.VwiC3b").first().text());
       }
       if (!description) {
         let longest = "";

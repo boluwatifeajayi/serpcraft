@@ -158,4 +158,10 @@ describe("DuckDuckGoParser", () => {
     expect(mockInstance.post).toHaveBeenCalled();
     expect(mockInstance.get).not.toHaveBeenCalled();
   });
+
+  test("parseHtml keeps percent-encoding that belongs to the result link", () => {
+    const target = "https://example.com/a%2Fb?q=x%26y&off=100%25";
+    const html = `<div class="result"><h2 class="result__title"><a href="//duckduckgo.com/l/?uddg=${encodeURIComponent(target)}&rut=1">T</a></h2></div>`;
+    expect(parser.parseHtml(html, 10)[0].link).toBe(target);
+  });
 });
