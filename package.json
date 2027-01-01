@@ -17,6 +17,23 @@
     "start": "node dist/cli/index.js"
   },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boluwatifeajayi/serpcraft.git"
+  },
+  "homepage": "https://github.com/boluwatifeajayi/serpcraft#readme",
+  "bugs": {
+    "url": "https://github.com/boluwatifeajayi/serpcraft/issues"
+  },
+  "keywords": [
+    "serp",
+    "search",
+    "scraper",
+    "google",
+    "bing",
+    "duckduckgo",
+    "cli"
+  ],
   "dependencies": {
     "axios": "^1.6.0",
     "chalk": "^4.1.2",
